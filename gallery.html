@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>Barrios A2I - Commercial Gallery</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: linear-gradient(135deg, #0A1628 0%, #1a2a4a 100%); min-height: 100vh; padding: 20px; color: white; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .logo { font-size: 2rem; font-weight: 700; background: linear-gradient(90deg, #00CED1, #FFD700); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .subtitle { color: #8892a4; margin-top: 5px; }
+        .stats { display: flex; justify-content: center; gap: 30px; margin: 20px 0; }
+        .stat { text-align: center; }
+        .stat-value { font-size: 1.5rem; font-weight: 700; color: #00CED1; }
+        .stat-label { font-size: 0.8rem; color: #8892a4; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; max-width: 1200px; margin: 0 auto; }
+        .card { background: rgba(0, 206, 209, 0.1); border: 1px solid rgba(0, 206, 209, 0.3); border-radius: 16px; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0, 206, 209, 0.2); }
+        .card-video { position: relative; background: #000; aspect-ratio: 16/9; cursor: pointer; }
+        .card-video video { width: 100%; height: 100%; object-fit: cover; }
+        .play-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.4); transition: background 0.2s; }
+        .play-overlay:hover { background: rgba(0,0,0,0.2); }
+        .play-btn { width: 60px; height: 60px; background: rgba(0, 206, 209, 0.9); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .play-btn::after { content: ''; border: solid white; border-width: 0 3px 3px 0; padding: 8px; margin-left: 4px; transform: rotate(-45deg); }
+        .card-info { padding: 15px; }
+        .card-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 5px; }
+        .card-meta { display: flex; justify-content: space-between; color: #8892a4; font-size: 0.85rem; }
+        .tag { display: inline-block; background: rgba(0, 206, 209, 0.2); color: #00CED1; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; margin-right: 5px; }
+        .card-actions { display: flex; gap: 10px; margin-top: 12px; }
+        .btn-play, .btn-download { flex: 1; padding: 10px 15px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer; border: none; display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .btn-play { background: linear-gradient(90deg, #00CED1, #00a8aa); color: #0A1628; }
+        .btn-download { background: rgba(255, 215, 0, 0.2); border: 1px solid rgba(255, 215, 0, 0.5); color: #FFD700; }
+        .btn-play:active, .btn-download:active { transform: scale(0.98); }
+        .empty-state { text-align: center; padding: 60px 20px; color: #8892a4; }
+        .refresh-btn { position: fixed; bottom: 20px; right: 20px; background: linear-gradient(90deg, #00CED1, #00a8aa); color: #0A1628; border: none; padding: 12px 20px; border-radius: 25px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(0, 206, 209, 0.4); }
+        .fullscreen-player { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 1000; align-items: center; justify-content: center; flex-direction: column; padding: 20px; }
+        .fullscreen-player.active { display: flex; }
+        .fullscreen-player video { max-width: 100%; max-height: 70vh; border-radius: 12px; }
+        .close-btn { position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.2); border: none; color: white; width: 44px; height: 44px; border-radius: 50%; font-size: 1.5rem; cursor: pointer; }
+        .fullscreen-title { color: white; margin-top: 15px; font-size: 1.2rem; }
+        .fullscreen-actions { display: flex; gap: 15px; margin-top: 20px; }
+        .fullscreen-download { background: linear-gradient(90deg, #FFD700, #FFA500); color: #0A1628; padding: 14px 28px; border-radius: 25px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 1rem; border: none; }
+        .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: rgba(0, 206, 209, 0.9); color: #0A1628; padding: 12px 24px; border-radius: 25px; font-weight: 600; display: none; z-index: 2000; }
+        .toast.show { display: block; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">BARRIOS A2I</div>
+        <div class="subtitle">Commercial Gallery</div>
+        <div class="stats">
+            <div class="stat"><div class="stat-value" id="videoCount">-</div><div class="stat-label">Commercials</div></div>
+            <div class="stat"><div class="stat-value" id="lastUpdated">-</div><div class="stat-label">Last Updated</div></div>
+        </div>
+    </div>
+    <div class="grid" id="videoGrid"><div class="empty-state">Loading...</div></div>
+    <button class="refresh-btn" onclick="loadVideos()">↻ Refresh</button>
+    <div class="toast" id="toast">Downloading...</div>
+    <div class="fullscreen-player" id="fullscreenPlayer">
+        <button class="close-btn" onclick="closePlayer()">×</button>
+        <video id="mainPlayer" controls playsinline webkit-playsinline></video>
+        <div class="fullscreen-title" id="playerTitle"></div>
+        <div class="fullscreen-actions">
+            <button class="fullscreen-download" onclick="downloadCurrent()">⬇ Download to iPad</button>
+        </div>
+    </div>
+    <script>
+        let videos = [], currentVideoIndex = -1;
+        function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000); }
+
+        // THE FIX: Server-side proxy download (works on iPad!)
+        function downloadViaProxy(url, filename) {
+            showToast('Starting download...');
+            window.location.href = `/api/download?u=${encodeURIComponent(url)}&fn=${encodeURIComponent(filename)}`;
+        }
+
+        async function loadVideos() {
+            try {
+                const resp = await fetch('videos.json?t=' + Date.now());
+                const data = await resp.json();
+                videos = data.videos || [];
+                document.getElementById('videoCount').textContent = videos.length;
+                document.getElementById('lastUpdated').textContent = new Date(data.updated).toLocaleDateString();
+                renderGrid();
+            } catch (e) { document.getElementById('videoGrid').innerHTML = '<div class="empty-state">Failed to load</div>'; }
+        }
+        function renderGrid() {
+            const grid = document.getElementById('videoGrid');
+            if (!videos.length) { grid.innerHTML = '<div class="empty-state">No commercials yet</div>'; return; }
+            grid.innerHTML = videos.map((v, i) => `
+                <div class="card">
+                    <div class="card-video" onclick="playVideo(${i})">
+                        <video src="${v.url}" preload="metadata"></video>
+                        <div class="play-overlay"><div class="play-btn"></div></div>
+                    </div>
+                    <div class="card-info">
+                        <div class="card-title">${v.title}</div>
+                        <div class="card-meta"><span>${v.created}</span><span>${v.duration || ''}</span></div>
+                        <div style="margin-top:8px">${(v.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+                        <div class="card-actions">
+                            <button class="btn-play" onclick="playVideo(${i})">▶ Play</button>
+                            <button class="btn-download" onclick="event.stopPropagation(); downloadViaProxy('${v.url}', '${v.id||'commercial'}.mp4')">⬇ Download</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        function playVideo(i) { currentVideoIndex = i; const v = videos[i], p = document.getElementById('mainPlayer'); p.src = v.url; document.getElementById('playerTitle').textContent = v.title; document.getElementById('fullscreenPlayer').classList.add('active'); p.play(); }
+        function downloadCurrent() { if (currentVideoIndex >= 0) { const v = videos[currentVideoIndex]; downloadViaProxy(v.url, (v.id||'commercial')+'.mp4'); } }
+        function closePlayer() { document.getElementById('mainPlayer').pause(); document.getElementById('fullscreenPlayer').classList.remove('active'); }
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closePlayer(); });
+        document.getElementById('fullscreenPlayer').addEventListener('click', e => { if (e.target.id === 'fullscreenPlayer') closePlayer(); });
+
+        // Hash navigation - auto-play video by ID
+        function handleHashNavigation() {
+            const hash = window.location.hash.slice(1);
+            if (hash && videos.length > 0) {
+                const index = videos.findIndex(v => v.id === hash);
+                if (index >= 0) {
+                    playVideo(index);
+                    const card = document.querySelector(`.card:nth-child(${index + 1})`);
+                    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        }
+        window.addEventListener('hashchange', handleHashNavigation);
+
+        // Initial load with hash check
+        async function init() {
+            await loadVideos();
+            setTimeout(handleHashNavigation, 100);
+        }
+        init();
+    </script>
+</body>
+</html>

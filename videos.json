@@ -1,0 +1,101 @@
+{
+  "videos": [
+    {
+      "id": "temp_video",
+      "title": "Temp Video",
+      "description": "AI-generated commercial",
+      "url": "https://files.catbox.moe/wdx7k6.mp4",
+      "thumbnail": null,
+      "duration": "0:30",
+      "created": "2025-12-26",
+      "tags": [
+        "commercial"
+      ]
+    },
+    {
+      "id": "kie_test_video",
+      "title": "Kie Test Video",
+      "description": "AI-generated commercial",
+      "url": "https://files.catbox.moe/4uzfy2.mp4",
+      "thumbnail": null,
+      "duration": "0:30",
+      "created": "2025-12-26",
+      "tags": [
+        "commercial"
+      ]
+    },
+    {
+      "id": "barrios_coordinated_20251226_053000",
+      "title": "Barrios Coordinated 20251226 053000",
+      "description": "AI-generated commercial",
+      "url": "https://files.catbox.moe/llh7ga.mp4",
+      "thumbnail": null,
+      "duration": "0:30",
+      "created": "2025-12-26",
+      "tags": [
+        "commercial"
+      ]
+    },
+    {
+      "id": "barrios_a2i_PREMIUM_VO",
+      "title": "Barrios A2I Premium Vo",
+      "description": "AI-generated commercial",
+      "url": "https://files.catbox.moe/rj6gcq.mp4",
+      "thumbnail": null,
+      "duration": "0:30",
+      "created": "2025-12-26",
+      "tags": [
+        "commercial"
+      ]
+    },
+    {
+      "id": "barrios_a2i_commercial_WITH_VO",
+      "title": "Barrios A2I Commercial With Vo",
+      "description": "AI-generated commercial",
+      "url": "https://files.catbox.moe/4fj8kg.mp4",
+      "thumbnail": null,
+      "duration": "0:30",
+      "created": "2025-12-26",
+      "tags": [
+        "commercial"
+      ]
+    },
+    {
+      "id": "barrios_a2i_commercial",
+      "title": "Barrios A2I Commercial",
+      "description": "AI-generated commercial",
+      "url": "https://files.catbox.moe/gu6b2a.mp4",
+      "thumbnail": null,
+      "duration": "0:30",
+      "created": "2025-12-26",
+      "tags": [
+        "commercial"
+      ]
+    },
+    {
+      "id": "barrios_a2i_30s_FINAL",
+      "title": "Barrios A2I 30S Final",
+      "description": "AI-generated commercial",
+      "url": "https://files.catbox.moe/6fd1go.mp4",
+      "thumbnail": null,
+      "duration": "0:30",
+      "created": "2025-12-26",
+      "tags": [
+        "commercial"
+      ]
+    },
+    {
+      "id": "barrios_a2i_30s_commercial",
+      "title": "Barrios A2I 30S Commercial",
+      "description": "AI-generated commercial",
+      "url": "https://files.catbox.moe/71t33c.mp4",
+      "thumbnail": null,
+      "duration": "0:30",
+      "created": "2025-12-26",
+      "tags": [
+        "commercial"
+      ]
+    }
+  ],
+  "updated": "2025-12-26T18:05:08.541420Z"
+}
