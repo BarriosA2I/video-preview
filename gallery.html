@@ -15,9 +15,27 @@
         .stat { text-align: center; }
         .stat-value { font-size: 1.5rem; font-weight: 700; color: #00CED1; }
         .stat-label { font-size: 0.8rem; color: #8892a4; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; max-width: 1200px; margin: 0 auto; }
-        .card { background: rgba(0, 206, 209, 0.1); border: 1px solid rgba(0, 206, 209, 0.3); border-radius: 16px; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }
+
+        /* Filter Tabs */
+        .filter-tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 25px; flex-wrap: wrap; }
+        .filter-tab { padding: 10px 20px; border-radius: 25px; font-weight: 600; font-size: 0.9rem; cursor: pointer; border: 2px solid rgba(0, 206, 209, 0.3); background: rgba(0, 206, 209, 0.1); color: #00CED1; transition: all 0.2s; }
+        .filter-tab:hover { background: rgba(0, 206, 209, 0.2); }
+        .filter-tab.active { background: linear-gradient(90deg, #00CED1, #00a8aa); color: #0A1628; border-color: #00CED1; }
+        .filter-tab .count { background: rgba(0, 0, 0, 0.2); padding: 2px 8px; border-radius: 10px; margin-left: 6px; font-size: 0.8rem; }
+        .filter-tab.active .count { background: rgba(0, 0, 0, 0.3); }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; max-width: 1400px; margin: 0 auto; }
+        .card { background: rgba(0, 206, 209, 0.1); border: 1px solid rgba(0, 206, 209, 0.3); border-radius: 16px; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; position: relative; }
         .card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0, 206, 209, 0.2); }
+        .card.published { border-color: rgba(34, 197, 94, 0.5); }
+        .card.rejected { border-color: rgba(239, 68, 68, 0.5); opacity: 0.7; }
+
+        /* Status Badge */
+        .status-badge { position: absolute; top: 12px; right: 12px; padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; z-index: 10; backdrop-filter: blur(10px); display: flex; align-items: center; gap: 5px; }
+        .status-badge.pending { background: rgba(234, 179, 8, 0.9); color: #0A1628; }
+        .status-badge.published { background: rgba(34, 197, 94, 0.9); color: white; }
+        .status-badge.rejected { background: rgba(239, 68, 68, 0.9); color: white; }
+
         .card-video { position: relative; background: #000; aspect-ratio: 16/9; cursor: pointer; }
         .card-video video { width: 100%; height: 100%; object-fit: cover; }
         .play-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.4); transition: background 0.2s; }
@@ -28,52 +46,177 @@
         .card-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 5px; }
         .card-meta { display: flex; justify-content: space-between; color: #8892a4; font-size: 0.85rem; }
         .tag { display: inline-block; background: rgba(0, 206, 209, 0.2); color: #00CED1; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; margin-right: 5px; }
-        .card-actions { display: flex; gap: 10px; margin-top: 12px; }
-        .btn-play, .btn-download { flex: 1; padding: 10px 15px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer; border: none; display: flex; align-items: center; justify-content: center; gap: 6px; }
+
+        /* Card Actions - Updated */
+        .card-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+        .btn { flex: 1; min-width: 70px; padding: 10px 12px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; cursor: pointer; border: none; display: flex; align-items: center; justify-content: center; gap: 5px; transition: all 0.2s; }
         .btn-play { background: linear-gradient(90deg, #00CED1, #00a8aa); color: #0A1628; }
         .btn-download { background: rgba(255, 215, 0, 0.2); border: 1px solid rgba(255, 215, 0, 0.5); color: #FFD700; }
-        .btn-play:active, .btn-download:active { transform: scale(0.98); }
-        .empty-state { text-align: center; padding: 60px 20px; color: #8892a4; }
+        .btn-publish { background: rgba(34, 197, 94, 0.2); border: 1px solid rgba(34, 197, 94, 0.5); color: #22c55e; }
+        .btn-publish:hover { background: rgba(34, 197, 94, 0.4); }
+        .btn-reject { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.5); color: #ef4444; }
+        .btn-reject:hover { background: rgba(239, 68, 68, 0.4); }
+        .btn-share { background: rgba(139, 92, 246, 0.2); border: 1px solid rgba(139, 92, 246, 0.5); color: #8B5CF6; }
+        .btn-share:hover { background: rgba(139, 92, 246, 0.4); }
+        .btn-undo { background: rgba(156, 163, 175, 0.2); border: 1px solid rgba(156, 163, 175, 0.5); color: #9ca3af; font-size: 0.75rem; }
+        .btn:active { transform: scale(0.98); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .empty-state { text-align: center; padding: 60px 20px; color: #8892a4; grid-column: 1 / -1; }
         .refresh-btn { position: fixed; bottom: 20px; right: 20px; background: linear-gradient(90deg, #00CED1, #00a8aa); color: #0A1628; border: none; padding: 12px 20px; border-radius: 25px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(0, 206, 209, 0.4); }
         .fullscreen-player { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 1000; align-items: center; justify-content: center; flex-direction: column; padding: 20px; }
         .fullscreen-player.active { display: flex; }
         .fullscreen-player video { max-width: 100%; max-height: 70vh; border-radius: 12px; }
         .close-btn { position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.2); border: none; color: white; width: 44px; height: 44px; border-radius: 50%; font-size: 1.5rem; cursor: pointer; }
         .fullscreen-title { color: white; margin-top: 15px; font-size: 1.2rem; }
-        .fullscreen-actions { display: flex; gap: 15px; margin-top: 20px; }
+        .fullscreen-actions { display: flex; gap: 15px; margin-top: 20px; flex-wrap: wrap; justify-content: center; }
         .fullscreen-download { background: linear-gradient(90deg, #FFD700, #FFA500); color: #0A1628; padding: 14px 28px; border-radius: 25px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 1rem; border: none; }
+        .fullscreen-publish { background: linear-gradient(90deg, #22c55e, #16a34a); color: white; padding: 14px 28px; border-radius: 25px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 1rem; border: none; }
+        .fullscreen-reject { background: linear-gradient(90deg, #ef4444, #dc2626); color: white; padding: 14px 28px; border-radius: 25px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 1rem; border: none; }
         .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: rgba(0, 206, 209, 0.9); color: #0A1628; padding: 12px 24px; border-radius: 25px; font-weight: 600; display: none; z-index: 2000; }
         .toast.show { display: block; }
+        .toast.success { background: rgba(34, 197, 94, 0.9); color: white; }
+        .toast.error { background: rgba(239, 68, 68, 0.9); color: white; }
     </style>
 </head>
 <body>
     <div class="header">
         <div class="logo">BARRIOS A2I</div>
-        <div class="subtitle">Commercial Gallery</div>
+        <div class="subtitle">Commercial Review Gallery</div>
         <div class="stats">
-            <div class="stat"><div class="stat-value" id="videoCount">-</div><div class="stat-label">Commercials</div></div>
-            <div class="stat"><div class="stat-value" id="lastUpdated">-</div><div class="stat-label">Last Updated</div></div>
+            <div class="stat"><div class="stat-value" id="videoCount">-</div><div class="stat-label">Total</div></div>
+            <div class="stat"><div class="stat-value" id="pendingCount">-</div><div class="stat-label">Pending</div></div>
+            <div class="stat"><div class="stat-value" id="publishedCount">-</div><div class="stat-label">Published</div></div>
+            <div class="stat"><div class="stat-value" id="rejectedCount">-</div><div class="stat-label">Rejected</div></div>
         </div>
     </div>
+
+    <!-- Filter Tabs -->
+    <div class="filter-tabs">
+        <button class="filter-tab active" data-filter="all" onclick="setFilter('all')">All<span class="count" id="countAll">0</span></button>
+        <button class="filter-tab" data-filter="pending" onclick="setFilter('pending')">Pending Review<span class="count" id="countPending">0</span></button>
+        <button class="filter-tab" data-filter="published" onclick="setFilter('published')">Published<span class="count" id="countPublished">0</span></button>
+        <button class="filter-tab" data-filter="rejected" onclick="setFilter('rejected')">Rejected<span class="count" id="countRejected">0</span></button>
+    </div>
+
     <div class="grid" id="videoGrid"><div class="empty-state">Loading...</div></div>
-    <button class="refresh-btn" onclick="loadVideos()">↻ Refresh</button>
+    <button class="refresh-btn" onclick="loadVideos()">Refresh</button>
     <div class="toast" id="toast">Downloading...</div>
     <div class="fullscreen-player" id="fullscreenPlayer">
-        <button class="close-btn" onclick="closePlayer()">×</button>
+        <button class="close-btn" onclick="closePlayer()">x</button>
         <video id="mainPlayer" controls playsinline webkit-playsinline></video>
         <div class="fullscreen-title" id="playerTitle"></div>
-        <div class="fullscreen-actions">
-            <button class="fullscreen-download" onclick="downloadCurrent()">⬇ Download to iPad</button>
+        <div class="fullscreen-actions" id="fullscreenActions">
+            <button class="fullscreen-download" onclick="downloadCurrent()">Download</button>
         </div>
     </div>
     <script>
-        let videos = [], currentVideoIndex = -1;
-        function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000); }
+        let videos = [], currentVideoIndex = -1, currentFilter = 'all';
+        const STORAGE_KEY = 'barrios_video_statuses';
 
-        // THE FIX: Server-side proxy download (works on iPad!)
+        // Status Management
+        function getVideoStatuses() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+            } catch (e) { return {}; }
+        }
+
+        function saveVideoStatus(videoId, status) {
+            const statuses = getVideoStatuses();
+            statuses[videoId] = { status, updatedAt: new Date().toISOString() };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(statuses));
+        }
+
+        function getVideoStatus(videoId) {
+            const statuses = getVideoStatuses();
+            return statuses[videoId]?.status || 'pending';
+        }
+
+        function showToast(msg, type = '') {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = 'toast show' + (type ? ' ' + type : '');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        // Proxy download for iPad
         function downloadViaProxy(url, filename) {
             showToast('Starting download...');
             window.location.href = `/api/download?u=${encodeURIComponent(url)}&fn=${encodeURIComponent(filename)}`;
+        }
+
+        // Video Actions
+        function publishVideo(videoId, event) {
+            if (event) event.stopPropagation();
+            saveVideoStatus(videoId, 'published');
+            showToast('Video published!', 'success');
+            renderGrid();
+            updateStats();
+        }
+
+        function rejectVideo(videoId, event) {
+            if (event) event.stopPropagation();
+            saveVideoStatus(videoId, 'rejected');
+            showToast('Video rejected', 'error');
+            renderGrid();
+            updateStats();
+        }
+
+        function undoStatus(videoId, event) {
+            if (event) event.stopPropagation();
+            saveVideoStatus(videoId, 'pending');
+            showToast('Status reset to pending');
+            renderGrid();
+            updateStats();
+        }
+
+        function copyShareLink(videoId, event) {
+            if (event) event.stopPropagation();
+            const shareUrl = `${window.location.origin}/gallery.html#${videoId}`;
+            navigator.clipboard.writeText(shareUrl).then(() => {
+                showToast('Share link copied!', 'success');
+            }).catch(() => {
+                // Fallback for older browsers
+                const input = document.createElement('input');
+                input.value = shareUrl;
+                document.body.appendChild(input);
+                input.select();
+                document.execCommand('copy');
+                document.body.removeChild(input);
+                showToast('Share link copied!', 'success');
+            });
+        }
+
+        // Filter Management
+        function setFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.filter === filter);
+            });
+            renderGrid();
+        }
+
+        function getFilteredVideos() {
+            if (currentFilter === 'all') return videos;
+            return videos.filter(v => getVideoStatus(v.id) === currentFilter);
+        }
+
+        function updateStats() {
+            const statuses = { pending: 0, published: 0, rejected: 0 };
+            videos.forEach(v => {
+                const status = getVideoStatus(v.id);
+                statuses[status] = (statuses[status] || 0) + 1;
+            });
+
+            document.getElementById('videoCount').textContent = videos.length;
+            document.getElementById('pendingCount').textContent = statuses.pending;
+            document.getElementById('publishedCount').textContent = statuses.published;
+            document.getElementById('rejectedCount').textContent = statuses.rejected;
+
+            document.getElementById('countAll').textContent = videos.length;
+            document.getElementById('countPending').textContent = statuses.pending;
+            document.getElementById('countPublished').textContent = statuses.published;
+            document.getElementById('countRejected').textContent = statuses.rejected;
         }
 
         async function loadVideos() {
@@ -81,17 +224,62 @@
                 const resp = await fetch('videos.json?t=' + Date.now());
                 const data = await resp.json();
                 videos = data.videos || [];
-                document.getElementById('videoCount').textContent = videos.length;
-                document.getElementById('lastUpdated').textContent = new Date(data.updated).toLocaleDateString();
+                updateStats();
                 renderGrid();
             } catch (e) { document.getElementById('videoGrid').innerHTML = '<div class="empty-state">Failed to load</div>'; }
         }
+
+        function getStatusBadge(status) {
+            const badges = {
+                pending: '<div class="status-badge pending">Pending</div>',
+                published: '<div class="status-badge published">Published</div>',
+                rejected: '<div class="status-badge rejected">Rejected</div>'
+            };
+            return badges[status] || badges.pending;
+        }
+
+        function getActionButtons(video, index, status) {
+            let buttons = `
+                <button class="btn btn-play" onclick="playVideo(${index})">Play</button>
+                <button class="btn btn-download" onclick="event.stopPropagation(); downloadViaProxy('${video.url}', '${video.id||'commercial'}.mp4')">Download</button>
+            `;
+
+            if (status === 'pending') {
+                buttons += `
+                    <button class="btn btn-publish" onclick="publishVideo('${video.id}', event)">Publish</button>
+                    <button class="btn btn-reject" onclick="rejectVideo('${video.id}', event)">Reject</button>
+                `;
+            } else if (status === 'published') {
+                buttons += `
+                    <button class="btn btn-share" onclick="copyShareLink('${video.id}', event)">Share Link</button>
+                    <button class="btn btn-undo" onclick="undoStatus('${video.id}', event)">Undo</button>
+                `;
+            } else if (status === 'rejected') {
+                buttons += `
+                    <button class="btn btn-undo" onclick="undoStatus('${video.id}', event)">Restore</button>
+                `;
+            }
+
+            return buttons;
+        }
+
         function renderGrid() {
             const grid = document.getElementById('videoGrid');
-            if (!videos.length) { grid.innerHTML = '<div class="empty-state">No commercials yet</div>'; return; }
-            grid.innerHTML = videos.map((v, i) => `
-                <div class="card">
-                    <div class="card-video" onclick="playVideo(${i})">
+            const filteredVideos = getFilteredVideos();
+
+            if (!filteredVideos.length) {
+                const msg = currentFilter === 'all' ? 'No commercials yet' : `No ${currentFilter} videos`;
+                grid.innerHTML = `<div class="empty-state">${msg}</div>`;
+                return;
+            }
+
+            grid.innerHTML = filteredVideos.map((v) => {
+                const originalIndex = videos.findIndex(vid => vid.id === v.id);
+                const status = getVideoStatus(v.id);
+                return `
+                <div class="card ${status}">
+                    ${getStatusBadge(status)}
+                    <div class="card-video" onclick="playVideo(${originalIndex})">
                         <video src="${v.url}" preload="metadata"></video>
                         <div class="play-overlay"><div class="play-btn"></div></div>
                     </div>
@@ -100,16 +288,55 @@
                         <div class="card-meta"><span>${v.created}</span><span>${v.duration || ''}</span></div>
                         <div style="margin-top:8px">${(v.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
                         <div class="card-actions">
-                            <button class="btn-play" onclick="playVideo(${i})">▶ Play</button>
-                            <button class="btn-download" onclick="event.stopPropagation(); downloadViaProxy('${v.url}', '${v.id||'commercial'}.mp4')">⬇ Download</button>
+                            ${getActionButtons(v, originalIndex, status)}
                         </div>
                     </div>
                 </div>
-            `).join('');
+            `}).join('');
         }
-        function playVideo(i) { currentVideoIndex = i; const v = videos[i], p = document.getElementById('mainPlayer'); p.src = v.url; document.getElementById('playerTitle').textContent = v.title; document.getElementById('fullscreenPlayer').classList.add('active'); p.play(); }
-        function downloadCurrent() { if (currentVideoIndex >= 0) { const v = videos[currentVideoIndex]; downloadViaProxy(v.url, (v.id||'commercial')+'.mp4'); } }
-        function closePlayer() { document.getElementById('mainPlayer').pause(); document.getElementById('fullscreenPlayer').classList.remove('active'); }
+
+        function updateFullscreenActions() {
+            if (currentVideoIndex < 0) return;
+            const video = videos[currentVideoIndex];
+            const status = getVideoStatus(video.id);
+            const actions = document.getElementById('fullscreenActions');
+
+            let html = `<button class="fullscreen-download" onclick="downloadCurrent()">Download</button>`;
+
+            if (status === 'pending') {
+                html += `
+                    <button class="fullscreen-publish" onclick="publishVideo('${video.id}'); updateFullscreenActions();">Publish</button>
+                    <button class="fullscreen-reject" onclick="rejectVideo('${video.id}'); updateFullscreenActions();">Reject</button>
+                `;
+            } else if (status === 'published') {
+                html += `<button class="fullscreen-publish" onclick="copyShareLink('${video.id}')">Copy Share Link</button>`;
+            }
+
+            actions.innerHTML = html;
+        }
+
+        function playVideo(i) {
+            currentVideoIndex = i;
+            const v = videos[i], p = document.getElementById('mainPlayer');
+            p.src = v.url;
+            document.getElementById('playerTitle').textContent = v.title;
+            document.getElementById('fullscreenPlayer').classList.add('active');
+            updateFullscreenActions();
+            p.play();
+        }
+
+        function downloadCurrent() {
+            if (currentVideoIndex >= 0) {
+                const v = videos[currentVideoIndex];
+                downloadViaProxy(v.url, (v.id||'commercial')+'.mp4');
+            }
+        }
+
+        function closePlayer() {
+            document.getElementById('mainPlayer').pause();
+            document.getElementById('fullscreenPlayer').classList.remove('active');
+        }
+
         document.addEventListener('keydown', e => { if (e.key === 'Escape') closePlayer(); });
         document.getElementById('fullscreenPlayer').addEventListener('click', e => { if (e.target.id === 'fullscreenPlayer') closePlayer(); });
 
