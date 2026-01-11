@@ -1,0 +1,13 @@
+{
+  "name": "video-preview",
+  "version": "2.0.0",
+  "description": "Video preview gallery for Barrios A2I commercials",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.39.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

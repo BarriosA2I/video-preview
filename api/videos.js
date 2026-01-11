@@ -2,25 +2,32 @@
  * =============================================================================
  * VIDEO PREVIEW API - Add/Update Videos
  * =============================================================================
- * Receives published commercials from GENESIS and updates videos.json
+ * Receives published commercials from GENESIS and stores in Supabase.
  *
  * POST /api/videos - Add a new video to the gallery
  * GET  /api/videos - List all videos
  *
- * Security: Validates API key from Authorization header
+ * Environment Variables:
+ * - SUPABASE_URL: Supabase project URL
+ * - SUPABASE_KEY: Supabase anon key
+ * - VIDEO_PREVIEW_API_KEY: (optional) API key for POST requests
  *
- * Author: Barrios A2I | Version: 1.0.0 | January 2026
+ * Author: Barrios A2I | Version: 2.0.0 | January 2026
  * =============================================================================
  */
 
-import { promises as fs } from 'fs';
-import path from 'path';
+import { createClient } from '@supabase/supabase-js';
 
-// Path to videos.json (relative to project root)
-const VIDEOS_FILE = path.join(process.cwd(), 'videos.json');
+// Supabase client
+const supabaseUrl = process.env.SUPABASE_URL || 'https://vdzvywmmtjvdxscwjppp.supabase.co';
+const supabaseKey = process.env.SUPABASE_KEY || process.env.SUPABASE_ANON_KEY || '';
+const supabase = supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
 
 // API key for authentication (set in Vercel environment)
 const API_KEY = process.env.VIDEO_PREVIEW_API_KEY || '';
+
+// Fallback: Load from videos.json if Supabase not configured
+let fallbackVideos = null;
 
 /**
  * Validate API key from Authorization header
@@ -42,28 +49,92 @@ function validateApiKey(req) {
 }
 
 /**
- * Read videos from JSON file
+ * Read videos from Supabase or fallback
  */
 async function readVideos() {
-  try {
-    const data = await fs.readFile(VIDEOS_FILE, 'utf8');
-    return JSON.parse(data);
-  } catch (error) {
-    console.error('Error reading videos.json:', error);
-    return { videos: [], updated: new Date().toISOString() };
+  // Try Supabase first
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('videos')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (!error && data) {
+        return {
+          videos: data.map(v => ({
+            id: v.id,
+            title: v.title,
+            description: v.description,
+            url: v.url,
+            thumbnail: v.thumbnail,
+            duration: v.duration,
+            created: v.created_at?.split('T')[0],
+            tags: v.tags || ['commercial'],
+            business_name: v.business_name,
+            industry: v.industry
+          })),
+          updated: new Date().toISOString()
+        };
+      }
+      console.warn('Supabase read error:', error);
+    } catch (err) {
+      console.error('Supabase connection error:', err);
+    }
   }
+
+  // Fallback: Use static videos from initial deploy
+  if (fallbackVideos) {
+    return fallbackVideos;
+  }
+
+  // Try to import the static JSON
+  try {
+    const response = await fetch('https://video-preview-theta.vercel.app/videos.json');
+    if (response.ok) {
+      fallbackVideos = await response.json();
+      return fallbackVideos;
+    }
+  } catch (e) {
+    console.warn('Could not load fallback videos.json');
+  }
+
+  return { videos: [], updated: new Date().toISOString() };
 }
 
 /**
- * Write videos to JSON file
+ * Write video to Supabase
  */
-async function writeVideos(data) {
+async function writeVideo(video) {
+  if (!supabase) {
+    console.error('Supabase not configured - cannot save video');
+    return false;
+  }
+
   try {
-    data.updated = new Date().toISOString();
-    await fs.writeFile(VIDEOS_FILE, JSON.stringify(data, null, 2), 'utf8');
+    const { error } = await supabase
+      .from('videos')
+      .upsert({
+        id: video.id,
+        title: video.title,
+        description: video.description,
+        url: video.url,
+        thumbnail: video.thumbnail,
+        duration: video.duration,
+        tags: video.tags,
+        business_name: video.business_name,
+        industry: video.industry,
+        created_at: video.created ? `${video.created}T00:00:00Z` : new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'id' });
+
+    if (error) {
+      console.error('Supabase write error:', error);
+      return false;
+    }
     return true;
-  } catch (error) {
-    console.error('Error writing videos.json:', error);
+  } catch (err) {
+    console.error('Supabase write exception:', err);
     return false;
   }
 }
@@ -86,7 +157,7 @@ function generateId(title, existingIds = []) {
     counter++;
   }
 
-  return id;
+  return id || `video_${Date.now()}`;
 }
 
 /**
@@ -123,6 +194,15 @@ export default async function handler(req, res) {
       return;
     }
 
+    // Check Supabase is configured
+    if (!supabase) {
+      res.status(503).json({
+        error: 'Storage not configured',
+        details: 'SUPABASE_URL and SUPABASE_KEY environment variables are required'
+      });
+      return;
+    }
+
     try {
       const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
 
@@ -132,7 +212,7 @@ export default async function handler(req, res) {
         return;
       }
 
-      // Read existing videos
+      // Read existing videos to check for duplicates
       const data = await readVideos();
       const existingIds = data.videos.map(v => v.id);
 
@@ -140,19 +220,18 @@ export default async function handler(req, res) {
       const existingVideo = data.videos.find(v => v.url === body.url);
       if (existingVideo) {
         // Update existing video
-        Object.assign(existingVideo, {
+        const updatedVideo = {
+          ...existingVideo,
           title: body.title || existingVideo.title,
           description: body.description || existingVideo.description,
           thumbnail: body.thumbnail || existingVideo.thumbnail,
           duration: body.duration || existingVideo.duration,
           tags: body.tags || existingVideo.tags,
           business_name: body.business_name || existingVideo.business_name,
-          industry: body.industry || existingVideo.industry,
-          updated: new Date().toISOString().split('T')[0]
-        });
+          industry: body.industry || existingVideo.industry
+        };
 
-        // Save
-        const success = await writeVideos(data);
+        const success = await writeVideo(updatedVideo);
         if (!success) {
           res.status(500).json({ error: 'Failed to save video' });
           return;
@@ -161,8 +240,8 @@ export default async function handler(req, res) {
         res.status(200).json({
           success: true,
           action: 'updated',
-          video: existingVideo,
-          gallery_url: `/gallery.html#${existingVideo.id}`
+          video: updatedVideo,
+          gallery_url: `/gallery.html#${updatedVideo.id}`
         });
         return;
       }
@@ -177,16 +256,11 @@ export default async function handler(req, res) {
         duration: body.duration || '0:30',
         created: body.created || new Date().toISOString().split('T')[0],
         tags: body.tags || ['commercial'],
-        // Additional metadata
         business_name: body.business_name || '',
         industry: body.industry || ''
       };
 
-      // Add to beginning of array (newest first)
-      data.videos.unshift(newVideo);
-
-      // Save
-      const success = await writeVideos(data);
+      const success = await writeVideo(newVideo);
       if (!success) {
         res.status(500).json({ error: 'Failed to save video' });
         return;
