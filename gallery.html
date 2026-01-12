@@ -221,12 +221,16 @@
 
         async function loadVideos() {
             try {
-                const resp = await fetch('videos.json?t=' + Date.now());
+                // Use API endpoint instead of static JSON file
+                const resp = await fetch('/api/videos?t=' + Date.now());
                 const data = await resp.json();
                 videos = data.videos || [];
                 updateStats();
                 renderGrid();
-            } catch (e) { document.getElementById('videoGrid').innerHTML = '<div class="empty-state">Failed to load</div>'; }
+            } catch (e) {
+                console.error('Failed to load videos:', e);
+                document.getElementById('videoGrid').innerHTML = '<div class="empty-state">Failed to load videos. Please refresh.</div>';
+            }
         }
 
         function getStatusBadge(status) {
