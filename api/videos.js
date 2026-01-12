@@ -19,7 +19,7 @@
 import { createClient } from '@supabase/supabase-js';
 
 // Supabase client
-const supabaseUrl = process.env.SUPABASE_URL || 'https://vdzvywmmtjvdxscwjppp.supabase.co';
+const supabaseUrl = process.env.SUPABASE_URL || 'https://uorvfbmjsuokmmmqszlk.supabase.co';
 const supabaseKey = process.env.SUPABASE_KEY || process.env.SUPABASE_ANON_KEY || '';
 const supabase = supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
 
