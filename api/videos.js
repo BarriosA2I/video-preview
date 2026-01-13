@@ -1,11 +1,12 @@
 /**
  * =============================================================================
- * VIDEO PREVIEW API - Add/Update Videos
+ * VIDEO PREVIEW API - Add/Update/Delete Videos
  * =============================================================================
  * Receives published commercials from GENESIS and stores in Supabase.
  *
- * POST /api/videos - Add a new video to the gallery
- * GET  /api/videos - List all videos
+ * GET    /api/videos - List all videos
+ * POST   /api/videos - Add a new video to the gallery
+ * DELETE /api/videos - Remove video(s) by ID
  *
  * Environment Variables:
  * - SUPABASE_URL: Supabase project URL
@@ -25,6 +26,21 @@ const supabase = supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
 
 // API key for authentication (set in Vercel environment)
 const API_KEY = process.env.VIDEO_PREVIEW_API_KEY || '';
+
+// Allowed video URL domains
+const ALLOWED_DOMAINS = ['files.catbox.moe', 'litter.catbox.moe', 'catbox.moe'];
+
+/**
+ * Validate video URL is from allowed domains
+ */
+function isValidVideoUrl(url) {
+  try {
+    const parsed = new URL(url);
+    return ALLOWED_DOMAINS.some(d => parsed.hostname.endsWith(d));
+  } catch {
+    return false;
+  }
+}
 
 // Fallback: Load from videos.json if Supabase not configured
 let fallbackVideos = null;
@@ -103,12 +119,44 @@ async function readVideos() {
 }
 
 /**
+ * Delete video from Supabase by ID
+ */
+async function deleteVideo(videoId) {
+  if (!supabase) {
+    console.error('Supabase not configured - cannot delete video');
+    return false;
+  }
+
+  try {
+    const { error } = await supabase
+      .from('videos')
+      .delete()
+      .eq('id', videoId);
+
+    if (error) {
+      console.error('Supabase delete error:', error);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error('Supabase delete exception:', err);
+    return false;
+  }
+}
+
+/**
  * Write video to Supabase
  */
 async function writeVideo(video) {
   if (!supabase) {
     console.error('Supabase not configured - cannot save video');
     return false;
+  }
+
+  // Validate URL is from allowed domain
+  if (!isValidVideoUrl(video.url)) {
+    console.warn(`Rejected video with invalid URL domain: ${video.url}`);
+    return { error: 'Invalid video URL domain. Only catbox.moe URLs are allowed.' };
   }
 
   try {
@@ -166,7 +214,7 @@ function generateId(title, existingIds = []) {
 export default async function handler(req, res) {
   // Enable CORS
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
   // Handle preflight
@@ -231,8 +279,12 @@ export default async function handler(req, res) {
           industry: body.industry || existingVideo.industry
         };
 
-        const success = await writeVideo(updatedVideo);
-        if (!success) {
+        const result = await writeVideo(updatedVideo);
+        if (result?.error) {
+          res.status(400).json({ error: result.error });
+          return;
+        }
+        if (!result) {
           res.status(500).json({ error: 'Failed to save video' });
           return;
         }
@@ -260,8 +312,12 @@ export default async function handler(req, res) {
         industry: body.industry || ''
       };
 
-      const success = await writeVideo(newVideo);
-      if (!success) {
+      const result2 = await writeVideo(newVideo);
+      if (result2?.error) {
+        res.status(400).json({ error: result2.error });
+        return;
+      }
+      if (!result2) {
         res.status(500).json({ error: 'Failed to save video' });
         return;
       }
@@ -278,6 +334,62 @@ export default async function handler(req, res) {
 
     } catch (error) {
       console.error('Error processing video:', error);
+      res.status(500).json({ error: 'Internal server error', details: error.message });
+      return;
+    }
+  }
+
+  // ==========================================================================
+  // DELETE - Remove a video by ID
+  // ==========================================================================
+  if (req.method === 'DELETE') {
+    // Validate API key
+    if (!validateApiKey(req)) {
+      res.status(401).json({ error: 'Unauthorized - Invalid or missing API key' });
+      return;
+    }
+
+    // Check Supabase is configured
+    if (!supabase) {
+      res.status(503).json({
+        error: 'Storage not configured',
+        details: 'SUPABASE_URL and SUPABASE_KEY environment variables are required'
+      });
+      return;
+    }
+
+    try {
+      const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+
+      // Support both single ID and array of IDs
+      const ids = body.ids || (body.id ? [body.id] : []);
+
+      if (ids.length === 0) {
+        res.status(400).json({ error: 'Missing required field: id or ids' });
+        return;
+      }
+
+      const results = [];
+      for (const id of ids) {
+        const success = await deleteVideo(id);
+        results.push({ id, deleted: success });
+        if (success) {
+          console.log(`Deleted video: ${id}`);
+        }
+      }
+
+      const deletedCount = results.filter(r => r.deleted).length;
+
+      res.status(200).json({
+        success: true,
+        deleted: deletedCount,
+        total: ids.length,
+        results
+      });
+      return;
+
+    } catch (error) {
+      console.error('Error deleting video:', error);
       res.status(500).json({ error: 'Internal server error', details: error.message });
       return;
     }
