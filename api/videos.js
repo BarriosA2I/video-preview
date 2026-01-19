@@ -28,7 +28,12 @@ const supabase = supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
 const API_KEY = process.env.VIDEO_PREVIEW_API_KEY || '';
 
 // Allowed video URL domains
-const ALLOWED_DOMAINS = ['files.catbox.moe', 'litter.catbox.moe', 'catbox.moe'];
+const ALLOWED_DOMAINS = [
+  'files.catbox.moe',
+  'litter.catbox.moe',
+  'catbox.moe',
+  'public.blob.vercel-storage.com'  // Vercel Blob storage
+];
 
 /**
  * Validate video URL is from allowed domains
@@ -36,7 +41,9 @@ const ALLOWED_DOMAINS = ['files.catbox.moe', 'litter.catbox.moe', 'catbox.moe'];
 function isValidVideoUrl(url) {
   try {
     const parsed = new URL(url);
-    return ALLOWED_DOMAINS.some(d => parsed.hostname.endsWith(d));
+    // Check exact matches and Vercel Blob wildcard subdomains
+    return ALLOWED_DOMAINS.some(d => parsed.hostname.endsWith(d)) ||
+           parsed.hostname.endsWith('.blob.vercel-storage.com');
   } catch {
     return false;
   }

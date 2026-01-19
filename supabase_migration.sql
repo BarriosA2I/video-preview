@@ -38,5 +38,9 @@ CREATE POLICY "Allow anonymous insert" ON videos
 CREATE POLICY "Allow anonymous update" ON videos
   FOR UPDATE USING (true) WITH CHECK (true);
 
+-- Policy: Allow anonymous delete access (for cleanup)
+CREATE POLICY "Allow anonymous delete" ON videos
+  FOR DELETE USING (true);
+
 -- Migrate existing videos from JSON (optional - run once)
 -- You can manually insert existing videos or use the sync script
