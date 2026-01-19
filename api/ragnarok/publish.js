@@ -148,7 +148,6 @@ async function saveToSupabase(video) {
         tags: video.tags,
         business_name: video.business_name,
         industry: video.industry,
-        source: 'ragnarok',
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString()
       }, { onConflict: 'id' });
